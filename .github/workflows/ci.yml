@@ -1,0 +1,79 @@
+name: CI
+on:
+  push: { branches: [main, master] }
+  pull_request:
+
+# Type errors fail the build in both the backend and the frontend.
+jobs:
+  ml-service:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ml-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip, cache-dependency-path: ml-service/requirements.txt }
+      - run: pip install -r requirements.txt
+      - name: Generate synthetic data and train the model (reproducible, seeded)
+        run: python scripts/generate_dataset.py && python scripts/generate_dataset.py --supervised-train && python scripts/tune_model.py && python scripts/train_model.py && python scripts/train_supervised.py && python scripts/evaluate_model.py && python scripts/evaluate_comparison.py
+      - run: python -m pytest -q tests
+
+  simulator:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: sensor-simulator } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U test -d test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:5432/test
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }                 # add `cache: npm` once package-lock.json is committed
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npx prisma generate
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests (no database)
+        run: npm test
+      - name: Apply migrations to an empty database
+        run: npx prisma migrate deploy
+      - name: HTTP API tests (real Express + PostgreSQL)
+        run: npm run test:api
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Type check
+        run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate a throw-away .env and validate both compose files
+        run: |
+          sh scripts/generate-env.sh
+          docker compose config -q
+          docker compose -f docker-compose.test.yml config -q

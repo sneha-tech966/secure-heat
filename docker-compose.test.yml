@@ -1,0 +1,28 @@
+# One-command test environment (nothing here touches your real database):
+#   docker compose -f docker-compose.test.yml run --rm --build backend-tests
+#   docker compose -f docker-compose.test.yml run --rm --build frontend-tests
+#   docker compose -f docker-compose.test.yml down -v
+# Logs, type-check output and generated package-lock.json files are written to ./.test-out/
+name: secure-heat-test
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: test, POSTGRES_PASSWORD: test, POSTGRES_DB: test }
+    tmpfs: [/var/lib/postgresql/data]            # throw-away: data disappears when the container stops
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d test"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend-tests:
+    build: { context: ./backend, dockerfile: Dockerfile.test }
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://test:test@db:5432/test
+      NODE_ENV: test
+    volumes: ["./.test-out:/out"]
+
+  frontend-tests:
+    build: { context: ./frontend, dockerfile: Dockerfile.test }
+    volumes: ["./.test-out:/out"]

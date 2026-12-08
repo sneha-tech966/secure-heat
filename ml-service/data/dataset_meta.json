@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "note": "Synthetic data, NOT real meteorological observations.",
+  "seed": 42,
+  "version": "synthetic-v3-seed42",
+  "splits": {
+    "train": {
+      "rows": 10800,
+      "anomalies": 0,
+      "purpose": "clean; fit + calibrate"
+    },
+    "val": {
+      "rows": 4320,
+      "anomalies": 251,
+      "by_type": {
+        "normal": 3979,
+        "sensor_drift": 176,
+        "regional_front": 90,
+        "humidity_inconsistent": 20,
+        "multi_variable": 13,
+        "repeated_readings": 12,
+        "temp_spike": 10,
+        "wind_spike": 9,
+        "pressure_jump": 6,
+        "out_of_range": 5
+      },
+      "purpose": "model selection only"
+    },
+    "test": {
+      "rows": 6480,
+      "anomalies": 288,
+      "by_type": {
+        "normal": 6012,
+        "regional_front": 180,
+        "sensor_drift": 169,
+        "repeated_readings": 47,
+        "pressure_jump": 16,
+        "humidity_inconsistent": 15,
+        "multi_variable": 15,
+        "wind_spike": 11,
+        "temp_spike": 10,
+        "out_of_range": 5
+      },
+      "purpose": "final report only"
+    }
+  }
+}

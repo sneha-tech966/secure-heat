@@ -1,0 +1,12 @@
+# Test image: type-check, unit tests and HTTP API tests against a real PostgreSQL (see ../docker-compose.test.yml)
+FROM node:20-bookworm
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+COPY prisma ./prisma
+RUN npx prisma generate
+COPY tsconfig.json tsconfig.build.json ./
+COPY src ./src
+COPY tests ./tests
+COPY test-in-docker.sh ./
+CMD ["bash", "./test-in-docker.sh"]
