@@ -7,8 +7,8 @@ import { asyncHandler, HttpError } from '../utils/errors.js';
 
 export const COOKIE_NAME = 'sh_token';
 
-export const signToken = (config: AppConfig, user: { id: string; role: Role }): string =>
-  jwt.sign({ role: user.role }, config.jwtSecret, { algorithm: 'HS256', subject: user.id, expiresIn: config.jwtExpiresSeconds });
+export const signToken = (config: AppConfig, user: { id: string; role: Role; tokenVersion?: number }): string =>
+  jwt.sign({ role: user.role, tv: user.tokenVersion ?? 0 }, config.jwtSecret, { algorithm: 'HS256', subject: user.id, expiresIn: config.jwtExpiresSeconds });
 
 export const cookieOptions = (config: AppConfig) => ({ httpOnly: true, secure: config.cookieSecure, sameSite: 'strict' as const, path: '/' });
 
@@ -17,12 +17,12 @@ export function authenticate(db: PrismaClient, config: AppConfig): RequestHandle
   return asyncHandler(async (req, _res, next) => {
     const token = req.cookies?.[COOKIE_NAME];
     if (typeof token !== 'string') throw new HttpError(401, 'authentication required', 'UNAUTHENTICATED');
-    let sub: string | undefined;
-    try { sub = (jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload).sub; }
+    let payload: jwt.JwtPayload;
+    try { payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] }) as jwt.JwtPayload; }
     catch { throw new HttpError(401, 'invalid or expired session', 'UNAUTHENTICATED'); }
-    const user = sub ? await db.user.findUnique({ where: { id: sub }, select: { id: true, name: true, email: true, role: true } }) : null;
-    if (!user) throw new HttpError(401, 'invalid or expired session', 'UNAUTHENTICATED');
-    req.user = user; next();
+    const user = payload.sub ? await db.user.findUnique({ where: { id: payload.sub }, select: { id: true, name: true, email: true, role: true, tokenVersion: true } }) : null;
+    if (!user || (typeof payload.tv === 'number' && payload.tv !== user.tokenVersion)) throw new HttpError(401, 'invalid or expired session', 'UNAUTHENTICATED');
+    req.user = { id: user.id, name: user.name, email: user.email, role: user.role }; next();
   });
 }
 

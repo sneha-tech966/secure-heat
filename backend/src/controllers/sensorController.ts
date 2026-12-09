@@ -63,7 +63,7 @@ export function sensorController(db: PrismaClient, config: AppConfig) {
     /** Old credentials stop working immediately. New ones are returned once. */
     async rotate(req: Request, res: Response) {
       const s = await get(req); const c = newCredentials();
-      const updated = await db.sensor.update({ where: { id: s.id }, data: { apiKeyHash: c.apiKeyHash, secretKey: c.secretKey } });
+      const updated = await db.sensor.update({ where: { id: s.id }, data: { apiKeyHash: c.apiKeyHash, secretKey: c.secretKey, credentialsRotatedAt: new Date() } });
       await audit(db, req, { action: 'SENSOR_CREDENTIALS_ROTATED', targetType: 'Sensor', targetId: s.sensorId });
       noStore(res); res.json({ sensor: publicSensor(updated), credentials: { apiKey: c.apiKey, secret: c.secret }, notice: 'Previous credentials are now invalid. Store these now; they are shown only once.' });
     },

@@ -92,12 +92,13 @@ class Phase2Tests(unittest.TestCase):
         sid = str(row["sensor_id"])
         ts = row["timestamp"]
         r = self._row_dict(row)
-        r["temperature"] += 6.0
+        hist = [self._row_dict(row) for _ in range(5)]
+        r["temperature"] += 4.5
         corr_nbrs = {
-            "WS-NBR-1": {"temp_dev": 6.0, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},
-            "WS-NBR-2": {"temp_dev": 6.0, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},
+            "WS-NBR-1": {"temp_dev": 4.5, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},
+            "WS-NBR-2": {"temp_dev": 4.5, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},
         }
-        res_corr = det.predict(sid, r, timestamp=ts, history=[], neighbours=corr_nbrs)
+        res_corr = det.predict(sid, r, timestamp=ts, history=hist, neighbours=corr_nbrs)
         self.assertTrue(res_corr["regional_corroborated"])
         self.assertEqual(res_corr["prediction"], "NORMAL")
 
@@ -105,7 +106,7 @@ class Phase2Tests(unittest.TestCase):
             "WS-NBR-1": {"temp_dev": 0.0, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},
             "WS-NBR-2": {"temp_dev": 0.0, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},
         }
-        res_disagree = det.predict(sid, r, timestamp=ts, history=[], neighbours=calm_nbrs)
+        res_disagree = det.predict(sid, r, timestamp=ts, history=hist, neighbours=calm_nbrs)
         self.assertEqual(res_disagree["prediction"], "ANOMALY")
         self.assertIn("SENSOR_DISAGREES_WITH_NEIGHBOURS", res_disagree["rules_triggered"])
 

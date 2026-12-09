@@ -11,7 +11,7 @@ export interface User { id: string; name: string; email: string; role: Role; cre
 export interface Paged<T> { items: T[]; total: number; page: number; pageSize: number }
 export interface RuleDetail { rule: string; category: string; severity: string; hard: boolean; message: string }
 
-export interface Sensor { id: string; sensorId: string; name: string; location: string; latitude: number | null; longitude: number | null; status: SensorStatus; lastSeen: string | null; registeredAt: string; telemetryCount?: number; anomalyCount?: number; openEvents?: number }
+export interface Sensor { id: string; sensorId: string; name: string; location: string; latitude: number | null; longitude: number | null; status: SensorStatus; credentialsRotatedAt?: string; lastSeen: string | null; registeredAt: string; telemetryCount?: number; anomalyCount?: number; openEvents?: number }
 export interface Credentials { apiKey: string; secret: string }
 
 export interface TelemetryRow { id: string; sensorId: string; sequenceNumber: number; timestamp: string; temperature: number; humidity: number; pressure: number; windSpeed: number; windDirection: number; rainfall: number; solarRadiation: number; anomalyScore: number | null; anomalyStatus: 'NORMAL' | 'ANOMALY' | 'UNKNOWN'; decision: Decision; processingStatus: ProcessingStatus }
