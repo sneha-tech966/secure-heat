@@ -15,7 +15,7 @@ export const can = {
 
 export interface NavItem { to: string; label: string; icon: string; roles: readonly Role[] }
 export const NAV: NavItem[] = [
-  { to: '/', label: 'Overview', icon: 'layout', roles: ROLES.viewAll! },
+  { to: '/dashboard', label: 'Overview', icon: 'layout', roles: ROLES.viewAll! },
   { to: '/monitoring', label: 'Live Monitoring', icon: 'activity', roles: ROLES.viewAll! },
   { to: '/sensors', label: 'Sensors', icon: 'radio', roles: ROLES.viewAll! },
   { to: '/events', label: 'Security Events', icon: 'shield', roles: ROLES.viewAll! },

@@ -3,9 +3,36 @@
 @tailwind utilities;
 
 :root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
 body { @apply bg-navy-900 text-slate-200 antialiased; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #070d19; }
+::-webkit-scrollbar-thumb { background: #1e3050; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #2a4066; }
+
+@keyframes sh-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sh-pulse {
+  0%, 100% { opacity: 0.9; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.18); }
+}
+.animate-sh-float { animation: sh-float 6s ease-in-out infinite; }
+.animate-sh-float-delayed { animation: sh-float 7s ease-in-out 1.5s infinite; }
+.animate-sh-pulse { animation: sh-pulse 3s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-sh-float, .animate-sh-float-delayed, .animate-sh-pulse { animation: none !important; }
+}
+
 @layer components {
-  .card { @apply rounded-lg border border-edge bg-navy-800; }
+  .card { @apply rounded-xl border border-edge bg-navy-800/90 transition-colors hover:border-electric/40; }
+  .glass-card { @apply rounded-2xl border border-edge bg-navy-800/60 backdrop-blur-md shadow-xl; }
+  .heat-gradient { @apply bg-gradient-to-r from-[#ff7a1a] to-[#ffb347] bg-clip-text text-transparent; }
+  .blue-gradient { @apply bg-gradient-to-r from-[#2e8bff] to-[#22d3ee] bg-clip-text text-transparent; }
   .input { @apply w-full rounded-md border border-edge bg-navy-900 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-electric focus:outline-none focus:ring-1 focus:ring-electric; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-electric; }
   .btn-primary { @apply btn bg-electric text-white hover:bg-electric-600; }

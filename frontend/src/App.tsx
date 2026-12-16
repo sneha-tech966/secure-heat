@@ -4,6 +4,7 @@ import AppLayout from './layouts/AppLayout';
 import Analytics from './pages/Analytics';
 import { ForgotPassword, Login } from './pages/AuthPages';
 import Events from './pages/Events';
+import Landing from './pages/Landing';
 import Monitoring from './pages/Monitoring';
 import Overview from './pages/Overview';
 import Quarantine from './pages/Quarantine';
@@ -16,10 +17,11 @@ export default function App() {
   const guard = (el: JSX.Element, roles?: readonly string[]) => <ProtectedRoute roles={roles as never}>{el}</ProtectedRoute>;
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-        <Route index element={<Overview />} />
+        <Route path="dashboard" element={<Overview />} />
         <Route path="monitoring" element={<Monitoring />} />
         <Route path="sensors" element={<Sensors />} />
         <Route path="events" element={<Events />} />
