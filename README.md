@@ -1,5 +1,7 @@
 # Secure-Heat
 
+![CI](https://github.com/sneha-tech966/secure-heat/actions/workflows/ci.yml/badge.svg)
+
 **An AI-assisted security layer for IoT weather-station data pipelines.**
 
 Weather stations stream temperature, humidity, pressure, wind, rainfall and solar-radiation readings to forecasting systems. A compromised or spoofed sensor can feed those systems manipulated data. Secure-Heat sits between the sensors and the forecaster: it authenticates every sensor, verifies every message cryptographically, rejects replays, scores every reading with a machine-learning model plus a rule engine, and only lets **trusted** data reach forecasting. Everything else is quarantined, rejected, or held for a human decision, and every decision is explained and audit-logged.

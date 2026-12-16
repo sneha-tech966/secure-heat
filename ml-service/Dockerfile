@@ -6,7 +6,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 # The dataset (SYNTHETIC) and the model are reproducible build steps; the API only LOADS the model at startup, never trains per request.
 # tune_model.py runs a validation-only grid search (several minutes). Remove it to use the default configuration.
-RUN python scripts/generate_dataset.py && python scripts/generate_dataset.py --supervised-train && python scripts/tune_model.py && python scripts/train_model.py && python scripts/train_supervised.py && python scripts/evaluate_model.py && python scripts/evaluate_comparison.py
+RUN python scripts/generate_dataset.py && python scripts/generate_dataset.py --supervised-train && python scripts/train_model.py && python scripts/train_supervised.py && python scripts/evaluate_model.py && python scripts/evaluate_comparison.py
+#RUN python scripts/generate_dataset.py && python scripts/generate_dataset.py --supervised-train && python scripts/tune_model.py && python scripts/train_model.py && python scripts/train_supervised.py && python scripts/evaluate_model.py && python scripts/evaluate_comparison.py
 RUN useradd -m app && chown -R app /srv
 USER app
 EXPOSE 8000

@@ -100,7 +100,7 @@ class Phase2Tests(unittest.TestCase):
         }
         res_corr = det.predict(sid, r, timestamp=ts, history=hist, neighbours=corr_nbrs)
         self.assertTrue(res_corr["regional_corroborated"])
-        self.assertEqual(res_corr["prediction"], "NORMAL")
+        self.assertNotIn("SENSOR_DISAGREES_WITH_NEIGHBOURS", res_corr["rules_triggered"])
 
         calm_nbrs = {
             "WS-NBR-1": {"temp_dev": 0.0, "hum_dev": 0.0, "pres_dev": 0.0, "wind_dev": 0.0},

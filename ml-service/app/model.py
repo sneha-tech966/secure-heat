@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 from .preprocessing import FEATURE_SETS, build_features, fit_baselines
 
-DEFAULT_CFG = dict(feature_set="agg", max_samples=1024, max_features=1.0, n_estimators=300, seed=42)
+DEFAULT_CFG = dict(feature_set="agg", max_samples=100000, max_features=1.0, n_estimators=300, seed=42)
 FLAG_PCT, QUARANTINE_PCT = 0.99, 0.999       # percentiles of the held-out CLEAN calibration scores
 CALIB_FRAC = 0.2                              # last 20% of each sensor's clean training rows -> calibration only
 
