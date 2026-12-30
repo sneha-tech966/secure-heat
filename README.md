@@ -8,6 +8,14 @@ Weather stations stream temperature, humidity, pressure, wind, rainfall and sola
 
 > **Synthetic data notice.** The dataset, the model metrics and the seeded dashboard data are all **synthetic**. They show that the pipeline works end to end. They are *not* real meteorological observations and say nothing about real-world detection accuracy.
 
+## Screenshots
+
+![Landing Hero](docs/screenshots/landing-hero.jpg)
+![How It Works](docs/screenshots/how-it-works.png)
+![Features](docs/screenshots/features.png)
+![Security & Decision Flow](docs/screenshots/security-flow.png)
+![Synthetic Benchmark Results](docs/screenshots/benchmark-results.png)
+
 ---
 
 ## Contents
